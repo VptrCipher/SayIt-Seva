@@ -30,21 +30,6 @@ MAX_ATTEMPTS = 2
 PENDING, HEARD, CONFIRMED = "pending", "heard", "confirmed"
 TYPED, NOT_AVAILABLE = "typed by operator", "not available"
 
-ICONS = {
-    "name": "👤",
-    "birth_year": "🎂",
-    "daily": "💰",
-    "days": "📅",
-    "months": "🗓️",
-    "land": "🌾",
-    "phone": "📱",
-    "income": "🧮",
-    "documents": "📄",
-    "mismatch": "⚠️",
-    "consent": "📩",
-    "done": "✅",
-    "welcome": "🙏",
-}
 LABELS_EN = {
     "name": "Name",
     "birth_year": "Birth year",
@@ -119,7 +104,7 @@ class Session:
         self.receipt: dict | None = None
         self.shared_to: str | None = None
         self.speech: dict = {"id": self._speech_id, "items": [], "rate": 1.0}
-        self.citizen: dict = {"icon": ICONS["welcome"], "question": "", "value": ""}
+        self.citizen: dict = {"icon": "welcome", "question": "", "value": ""}
         self.mark: str | None = None
         self.error: str | None = None
         self.help: str | None = None
@@ -155,7 +140,7 @@ class Session:
         items, self._pending_say = self._pending_say, []
         self.speech = {"id": self._speech_id, "items": items, "rate": rate}
         self.citizen = {
-            "icon": ICONS.get(icon, icon),
+            "icon": icon,  # drawn in web/citizen.html
             "question": items[-1]["text"] if items else "",
             "value": value,
         }
