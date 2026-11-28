@@ -23,6 +23,15 @@ dependencies = [
     "winsdk>=1.0.0b10 ; sys_platform == 'win32'",
 ]
 
+[project.optional-dependencies]
+# SayIt Seva (src/sayit/seva): voice-first service-centre assistant. Kept out of
+# the core dependencies so the desktop app and its installers are unaffected.
+seva = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+    "websockets>=13",
+    "indic-transliteration>=2.3",
+]
 
 [project.gui-scripts]
 sayit = "sayit.app:main"
@@ -60,6 +69,12 @@ dev = [
     "pyside6>=6.10.1",
     "pytest>=9.0.2",
     "pytest-qt>=4.5.0",
+    # SayIt Seva test dependencies (mirrors the "seva" extra).
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+    "websockets>=13",
+    "indic-transliteration>=2.3",
+    "httpx>=0.28",
 ]
 
 [tool.isort]

@@ -1,0 +1,8 @@
+{
+  "scheme_name": "Old Age Pension (demo)",
+  "income_limit_annual": null,
+  "income_limit_source_url": null,
+  "income_limit_effective_date": null,
+  "official_response_days": null,
+  "required_documents": ["Aadhaar", "Bank passbook", "Age proof"]
+}
