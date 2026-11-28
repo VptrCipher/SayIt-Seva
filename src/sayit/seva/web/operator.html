@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SayIt Seva: operator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>SayIt Seva &middot; Operator</h1>
+    <span class="pill" id="net">Network</span>
+    <span class="pill" id="ptt">Mic off</span>
+    <label>Language
+      <select id="language"><option value="kn">Kannada</option><option value="hi">Hindi</option></select>
+    </label>
+    <a href="/citizen" target="_blank" rel="noopener">Open citizen screen</a>
+    <button class="danger" id="clear">Clear session</button>
+  </header>
+  <p class="banner error" id="error" hidden></p>
+  <p class="banner help" id="help" hidden></p>
+
+  <main>
+    <div class="column">
+      <section>
+        <h2>Voice</h2>
+        <p class="say" id="saying">Press Start when the citizen is ready.</p>
+        <div class="row">
+          <button class="primary" id="start">Start session</button>
+          <button id="replay">Replay last audio</button>
+          <button id="retry" hidden>Ask by voice again</button>
+          <button id="resume" hidden>Resume application</button>
+          <button id="skip" hidden>End without receipt</button>
+        </div>
+        <p><button class="mic" id="mic">Hold Space (or this button) to record &middot; Esc cancels</button></p>
+        <meter id="level" min="0" max="1" value="0"></meter>
+        <p class="muted">Step: <b id="phase">idle</b> &middot; Heard: <span id="transcript">-</span></p>
+        <p class="muted" id="speechStatus"></p>
+        <div id="demo" hidden>
+          <div class="row">
+            <button id="demoAnswer">Demo: answer for her</button>
+            <input id="demoText" placeholder="or type what she says (demo mode)" style="flex:1;width:auto">
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>Application fields</h2>
+        <table><tbody id="fields"></tbody></table>
+      </section>
+      <section>
+        <h2>Income</h2>
+        <div id="income" class="muted">Needs daily earnings, days and months.</div>
+        <p class="muted">Add another earning family member</p>
+        <form id="earnerForm" class="row">
+          <input name="label" placeholder="Who" style="width:9em">
+          <input name="daily" type="number" placeholder="₹/day" required style="width:6em">
+          <input name="days" type="number" placeholder="days/wk" required style="width:6em">
+          <input name="months" type="number" placeholder="months" required style="width:6em">
+          <button>Add</button>
+          <button type="button" id="earnerReset">Remove all</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="column">
+      <section>
+        <h2>Documents (type exactly what is printed)</h2>
+        <form id="documents">
+          <div class="docs">
+            <fieldset><legend>Aadhaar</legend>
+              <input name="a_name" placeholder="Name" autocomplete="off">
+              <input name="a_dob" placeholder="YYYY or DD/MM/YYYY" autocomplete="off">
+              <select name="a_gender"><option value="">Gender: blank</option><option>female</option><option>male</option><option>other</option></select>
+              <input name="a_last4" placeholder="Last 4 digits only" maxlength="4" inputmode="numeric" autocomplete="off">
+            </fieldset>
+            <fieldset><legend>Bank passbook</legend>
+              <input name="p_name" placeholder="Name" autocomplete="off">
+              <input name="p_dob" placeholder="DOB if printed" autocomplete="off">
+              <select name="p_gender"><option value="">Gender: blank</option><option>female</option><option>male</option><option>other</option></select>
+            </fieldset>
+          </div>
+          <p><label><input type="checkbox" name="age_proof"> Age proof seen</label></p>
+          <button class="primary">Save documents</button>
+          <span class="muted" id="masked"></span>
+        </form>
+        <p class="row" id="docStatus"></p>
+      </section>
+      <section>
+        <h2>Checks</h2>
+        <div id="checks" class="muted">No documents entered yet.</div>
+        <div class="row" id="decide" hidden>
+          <button class="primary" data-choice="proceed">Proceed</button>
+          <button class="danger" data-choice="pause">Pause application</button>
+        </div>
+      </section>
+      <section id="result" hidden>
+        <h2>Submission</h2>
+        <p class="sim">Simulated: not sent to any government portal</p>
+        <p>Reference: <b id="reference"></b></p>
+        <p id="consent" class="muted"></p>
+        <div id="receipt" hidden>
+          <pre id="receiptText"></pre><br>
+          <pre id="receiptEnglish" class="muted"></pre>
+          <p><a href="/api/receipt.mp3" id="download">Download MP3</a></p>
+          <p class="muted" id="shared"></p>
+        </div>
+      </section>
+      <section>
+        <details id="settingsBox">
+          <summary>Scheme settings</summary>
+          <form id="rules">
+            <p><label>Annual income limit (₹)<input name="income_limit_annual" type="number" placeholder="not configured"></label></p>
+            <p><label>Limit source URL<input name="income_limit_source_url" placeholder="not configured"></label></p>
+            <p><label>Limit effective date<input name="income_limit_effective_date" placeholder="not configured"></label></p>
+            <p><label>Official response time (days)<input name="official_response_days" type="number" placeholder="not configured"></label></p>
+            <button>Save settings</button>
+          </form>
+        </details>
+        <details id="auditBox">
+          <summary>Audit log</summary>
+          <div id="audit"></div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script src="/static/recorder.js"></script>
+  <script src="/static/operator.js"></script>
+</body>
+</html>

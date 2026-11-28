@@ -1,0 +1,81 @@
+:root {
+  --bg: #f5f3ee;
+  --card: #fff;
+  --ink: #1c1b19;
+  --muted: #6b675f;
+  --line: #dcd7cc;
+  --accent: #0b5d4e;
+  --red: #b42318;
+  --red-bg: #fdecea;
+  --amber: #8a5a00;
+  --amber-bg: #fff4d6;
+  --green: #17703a;
+  --green-bg: #e5f4ea;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 system-ui, "Segoe UI", "Nirmala UI", "Noto Sans Kannada", sans-serif;
+}
+[hidden] { display: none !important; }
+
+/* ---------- operator ---------- */
+header {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line);
+}
+header h1 { font-size: 18px; margin: 0 auto 0 0; }
+.pill { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: 13px; }
+.pill.rec { background: var(--red); border-color: var(--red); color: #fff; }
+.pill.on { background: var(--green-bg); color: var(--green); }
+.pill.off { background: var(--amber-bg); color: var(--amber); }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; padding: 16px 20px 40px; align-items: start; }
+.column { display: grid; gap: 16px; min-width: 0; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+button, input, select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: var(--red); }
+button:disabled { opacity: .45; cursor: default; }
+input { width: 100%; }
+input[type="checkbox"] { width: auto; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12px; background: #eee; white-space: nowrap; }
+.chip.heard { background: var(--amber-bg); color: var(--amber); }
+.chip.confirmed { background: var(--green-bg); color: var(--green); }
+.chip.typed { background: #e6eefc; color: #1d4fa8; }
+.note { color: var(--amber); font-size: 12px; }
+.muted { color: var(--muted); font-size: 13px; }
+.card { border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; }
+.card.mismatch { background: var(--red-bg); border: 1px solid var(--red); }
+.card.possible_match { background: var(--amber-bg); border: 1px solid var(--amber); }
+.banner { margin: 0; padding: 10px 20px; font-weight: 600; }
+.banner.error { background: var(--red-bg); color: var(--red); }
+.banner.help { background: var(--amber-bg); color: var(--amber); }
+.docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.docs fieldset { border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 6px; min-width: 0; }
+.mic { width: 100%; padding: 16px; font-size: 18px; touch-action: none; user-select: none; }
+.mic.rec { background: var(--red); color: #fff; }
+meter { width: 100%; height: 12px; }
+pre { white-space: pre-wrap; font: inherit; margin: 0; }
+.say { font-size: 20px; }
+.sim { border: 2px dashed var(--red); color: var(--red); padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+#audit { max-height: 260px; overflow: auto; font: 12px/1.5 ui-monospace, Consolas, monospace; }
+
+/* ---------- citizen: large Kannada only, nothing to click ---------- */
+body.citizen { height: 100vh; display: grid; grid-template-rows: 1fr auto; text-align: center; overflow: hidden; }
+.citizen .stage { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3vh; padding: 4vh 6vw; min-height: 0; }
+.citizen .icon { font-size: min(18vh, 160px); line-height: 1; }
+.citizen .question { font-size: clamp(40px, 5.5vw, 76px); line-height: 1.4; font-weight: 600; }
+.citizen .value { font-size: clamp(56px, 9vw, 130px); font-weight: 700; color: var(--accent); }
+.citizen .mark { position: fixed; inset: 0; display: grid; place-items: center; font-size: 55vh; background: rgba(255,255,255,.93); }
+.citizen .mark.yes { color: var(--green); }
+.citizen .mark.no { color: var(--red); }
+.citizen .level { height: 8vh; background: #e7e3da; }
+.citizen .level div { height: 100%; width: 0; background: var(--accent); transition: width 80ms linear; }
+.citizen .level.rec { outline: 6px solid var(--red); outline-offset: -6px; }

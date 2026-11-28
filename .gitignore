@@ -60,3 +60,8 @@ src/sayit/_vendor/linux/libportaudio.so*
 # bundled_models.json hash manifest. The manifest IS committed; the weights
 # are not.
 src/sayit/resources/bundled_models/
+
+# SayIt Seva generated prompt clips (synthetic voice, CC-BY-NC 4.0). Add a human
+# recording you may redistribute with: git add -f
+src/sayit/seva/audio/*/*.wav
+src/sayit/seva/audio/*/manifest.json
