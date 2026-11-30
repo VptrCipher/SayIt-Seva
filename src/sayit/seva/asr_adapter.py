@@ -45,7 +45,7 @@ class SherpaAsr:
             if not route.installed or not route.model_id:
                 raise AsrError(
                     f"The '{lang}' speech model is not installed on this computer. "
-                    "Install it from SayIt's model settings, or type the value."
+                    "Restart Seva and accept the model download, or type the value."
                 )
             from sayit.core.asr.transcriber import TranscriptionEngine
 

@@ -19,8 +19,9 @@ function encodeWav(chunks, rate) {
 }
 
 class Recorder {
-  constructor(onLevel) {
+  constructor(onLevel, onLive) {
     this.onLevel = onLevel;
+    this.onLive = onLive; // the first sound has arrived: safe to speak
     this.held = false;
     this.session = null;
   }
@@ -37,6 +38,9 @@ class Recorder {
     const session = { stream, context, chunks: [] };
     const node = new AudioWorkletNode(context, "tap");
     node.port.onmessage = ({ data }) => {
+      // Packets still queued after release must not be kept or shown.
+      if (session.closed) return;
+      if (!session.chunks.length && this.held) this.onLive();
       session.chunks.push(data);
       let sum = 0;
       for (const s of data) sum += s * s;
@@ -48,6 +52,7 @@ class Recorder {
   }
 
   release(session) {
+    session.closed = true;
     session.stream.getTracks().forEach((t) => t.stop());
     session.context.close();
     this.onLevel(0, false);

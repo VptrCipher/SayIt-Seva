@@ -522,6 +522,11 @@ uv sync --frozen
 uv run python -m sayit
 ```
 
+### SayIt Seva
+
+The voice-first pension assistant demo is a separate program with its own
+setup: see [src/sayit/seva/README.md](src/sayit/seva/README.md).
+
 ### Run tests
 
 ```bash

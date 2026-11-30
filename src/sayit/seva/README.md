@@ -4,18 +4,30 @@ Voice-first assistant for government service centres. An operator helps a
 citizen apply for an old-age pension; she speaks Kannada or Hindi and confirms
 every value aloud. **Demo only: nothing is sent to any government portal.**
 
-## Install
+## Install on a new computer
+
+A clone holds the code only. The speech models are about 1.1 GB and are
+downloaded once. You need Python 3.12+, [uv](https://docs.astral.sh/uv/) and git.
+With ffmpeg on `PATH` the audio receipt is MP3; without it, WAV.
 
 ```powershell
-uv sync --group dev        # development: app + tests
-uv sync --extra seva       # app only
+git clone https://github.com/VptrCipher/SayIt-Seva
+cd SayIt-Seva
+uv sync
+uv run python tools/seva_setup.py
+uv run python -m sayit.seva --demo
 ```
 
-**Speech recognition** reuses SayIt's models. Install `indicconformer-kn-int8`,
-`indicconformer-hi-int8` and the Parakeet int8 model from SayIt's model
-settings. Seva never downloads a model itself.
+Run `sayit.seva`, not `sayit`: the latter is the desktop dictation app. Seva
+writes down what is said in Kannada or Hindi; it does not translate it into
+English. `uv run python tools/seva_setup.py --check` reports what is missing.
 
-**Speech output** needs these files (once):
+The running app never downloads a model. The details of what setup installs:
+
+**Speech recognition** reuses SayIt's models: `indicconformer-kn-int8`,
+`indicconformer-hi-int8` and the Parakeet int8 model.
+
+**Speech output** uses these files:
 
 ```
 %LOCALAPPDATA%\SayIt\tts\kan\model.onnx  and  tokens.txt
@@ -36,7 +48,7 @@ uv run python tools/seva_make_clips.py
 They are written to `audio/kn/` and `audio/hi/` and are not committed (same
 licence). A human recording saved under the same file name takes over.
 
-**ffmpeg** must be on `PATH` for the MP3 receipt.
+**ffmpeg** (optional) makes the receipt an MP3 instead of a WAV.
 
 ## Run
 
@@ -59,6 +71,21 @@ Demo mode pre-fills the documents (press **Save documents** when asked), and
 adds **Demo: answer for her** plus a box to type what she says. Text injection
 does not exist outside demo mode. Offline indicator and **Replay last audio**
 are always shown.
+
+## Windows .exe
+
+```powershell
+uv run --with pyinstaller pyinstaller --noconfirm tools/seva.spec
+```
+
+The result is `dist/SayItSeva/`. Zip the whole folder to share it. The tester
+unzips it, double-clicks `Start demo.cmd` and answers `y` to download the
+models on first run. No Python or ffmpeg is needed. The program is not
+code-signed, so Windows SmartScreen warns once.
+
+## Android
+
+The phone app is in [`android/`](../../../android/README.md).
 
 ## Test
 

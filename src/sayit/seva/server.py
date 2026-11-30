@@ -308,7 +308,8 @@ def create_app(session: Session, demo: bool = False) -> FastAPI:
             raise HTTPException(403, "The citizen has not agreed to a receipt")
         path = Path(session.receipt["mp3"])
         session.audit.log("receipt_downloaded", detail=session.reference)
-        return FileResponse(path, media_type="audio/mpeg", filename=path.name)
+        kind = "audio/mpeg" if path.suffix == ".mp3" else "audio/wav"
+        return FileResponse(path, media_type=kind, filename=path.name)
 
     @app.get("/api/audit")
     def audit():

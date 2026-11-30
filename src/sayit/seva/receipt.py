@@ -88,12 +88,17 @@ def english_summary(data: ReceiptData) -> str:
 
 
 def write_audio(wav: bytes, reference: str) -> Path:
-    """Save the receipt as MP3 via ffmpeg (the only audio written to disk)."""
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        raise RuntimeError("ffmpeg is not installed, so the MP3 cannot be made")
+    """Save the receipt audio (the only audio written to disk).
+
+    MP3 when ffmpeg is on this computer, else the WAV itself.
+    """
     folder = data_dir() / "receipts"
     folder.mkdir(exist_ok=True)
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        path = folder / f"{reference}.wav"
+        path.write_bytes(wav)
+        return path
     path = folder / f"{reference}.mp3"
     result = subprocess.run(
         [ffmpeg, "-y", "-loglevel", "error", "-i", "pipe:0", "-b:a", "48k", str(path)],
@@ -123,11 +128,11 @@ def build(data: ReceiptData, lang: str, tts) -> dict:
         return out
     try:
         out["mp3"] = write_audio(wav, data.reference)
-    except RuntimeError as error:
+    except (RuntimeError, OSError) as error:
         out["error"] = str(error)
     return out
 
 
 def delete(reference: str) -> None:
-    for suffix in (".mp3", ".txt"):
+    for suffix in (".mp3", ".wav", ".txt"):
         (data_dir() / "receipts" / f"{reference}{suffix}").unlink(missing_ok=True)
