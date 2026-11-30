@@ -86,7 +86,7 @@ function sendLevel(value, recording) {
     socket.send(JSON.stringify({ type: "level", value, recording }));
   }
 }
-const recorder = new Recorder(sendLevel);
+const recorder = new Recorder(sendLevel, () => micState("Recording", true));
 
 function micState(text, recording = false) {
   $("ptt").textContent = text;
@@ -94,12 +94,13 @@ function micState(text, recording = false) {
   $("mic").classList.toggle("rec", recording);
   $("micLabel").textContent = recording ? "Recording: release to send"
     : text === "Processing" ? "Processing" : "Hold to record";
+  if (text === "Opening mic") $("micLabel").textContent = "Opening mic: wait";
 }
 
 async function press() {
   if (recorder.held || upload || !state || !state.listening) return;
   stopAudio();
-  micState("Recording", true);
+  micState("Opening mic", true);
   try {
     await recorder.start();
   } catch (error) {
@@ -154,6 +155,8 @@ document.addEventListener("keyup", (event) => {
 $("mic").addEventListener("pointerdown", press);
 $("mic").addEventListener("pointerup", release);
 $("mic").addEventListener("pointerleave", release);
+$("mic").addEventListener("pointercancel", release);
+$("mic").addEventListener("contextmenu", (event) => event.preventDefault());
 window.addEventListener("blur", () => { if (recorder.held) cancel(); });
 
 // ---------- rendering ----------
@@ -279,13 +282,18 @@ function renderIncome() {
 }
 
 // ---------- what is happening, and what needs the operator ----------
+const TOUCH = navigator.userAgent.includes("SevaApp") ||
+  window.matchMedia("(pointer: coarse)").matches;
+document.documentElement.classList.toggle("touch", TOUCH);
+const HOLD = TOUCH ? "Hold the mic button" : "Hold Space";
+
 function describe() {
   const field = state.fields.find((f) => f.id === state.current)?.label.toLowerCase();
   const mismatches = state.checks.filter((c) => c.result === "mismatch").length;
-  const answerHer = "Hold Space for her yes or no.";
+  const answerHer = `${HOLD} for her yes or no.`;
   const byPhase = {
     idle: ["Ready to start", "Press Start session when the citizen is ready."],
-    ask: [field ? `Asking: ${field}` : "Asking a question", "Hold Space while she answers."],
+    ask: [field ? `Asking: ${field}` : "Asking a question", `${HOLD} while she answers.`],
     confirm: [field ? `Confirming: ${field}` : "Confirming", answerHer],
     documents: ["Enter both documents", "Type what is printed, then Save documents."],
     decide: [mismatches ? "Documents do not match" : "Check the documents",
@@ -367,7 +375,11 @@ function render() {
   $("retry").hidden = state.phase !== "operator_help";
   $("resume").hidden = state.phase !== "paused";
   $("skip").hidden = !(state.reference && !state.shared_to && state.phase !== "done");
-  $("help").textContent = state.help ? `Operator help needed: ${state.help}` : "";
+  // Some reasons already begin with "operator help needed".
+  const reason = state.help || "";
+  $("help").textContent = !reason ? ""
+    : reason.startsWith("operator help") ? reason[0].toUpperCase() + reason.slice(1)
+    : `Operator help needed: ${reason}`;
   $("help").hidden = !state.help;
   if (state.error) showError(state.error);
   $("masked").textContent = state.documents ? state.documents.aadhaar.masked : "";

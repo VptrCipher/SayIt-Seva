@@ -4,16 +4,47 @@ from __future__ import annotations
 
 import argparse
 import logging
+import socket
 import sys
 import threading
 import webbrowser
 
 import uvicorn
 
+from . import setup_models
 from .asr_adapter import SherpaAsr
 from .server import HOST, PORT, create_app
 from .session import Session
 from .tts_adapter import LocalTts
+
+
+def free_port(wanted: int) -> int:
+    """``wanted``, or the next port nothing else is listening on."""
+    for port in range(wanted, wanted + 20):
+        with socket.socket() as probe:
+            try:
+                probe.bind((HOST, port))
+            except OSError:
+                continue
+        return port
+    raise SystemExit(f"No free port from {wanted}. Close the other copy of Seva.")
+
+
+def offer_setup() -> None:
+    """Ask before downloading anything; without a console, only warn."""
+    if all(setup_models.checks().values()):
+        return
+    setup_models.report()
+    print("\nSpoken answers need these models (about 1.1 GB, downloaded once).")
+    if sys.stdin and sys.stdin.isatty():
+        if input("Download them now? [y/N] ").strip().lower() in ("y", "yes"):
+            try:
+                setup_models.fetch_all()
+            except Exception as error:
+                print(f"Download failed: {error}", file=sys.stderr)
+            setup_models.report()
+            return
+    print("Without them you can still type every value.\n", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -24,6 +55,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING)
 
+    offer_setup()
     asr, tts = SherpaAsr(), LocalTts()
     print("Speech recognition models installed:", asr.status())
     for lang, status in tts.status().items():
@@ -35,12 +67,14 @@ def main(argv: list[str] | None = None) -> None:
             print("WARNING:", error, file=sys.stderr)
 
     app = create_app(Session(asr=asr, tts=tts), demo=args.demo)
-    url = f"http://localhost:{args.port}/operator"
-    print(f"Operator: {url}\nCitizen:  http://localhost:{args.port}/citizen")
+    port = free_port(args.port)
+    url = f"http://localhost:{port}/operator"
+    print(f"Operator: {url}\nCitizen:  http://localhost:{port}/citizen")
+    print("Keep this window open. Close it to stop Seva.")
     if not args.no_browser:
         threading.Timer(1.0, webbrowser.open, [url]).start()
     # 127.0.0.1 only: never reachable from the network.
-    uvicorn.run(app, host=HOST, port=args.port, log_level="warning", access_log=False)
+    uvicorn.run(app, host=HOST, port=port, log_level="warning", access_log=False)
 
 
 if __name__ == "__main__":

@@ -149,6 +149,12 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
   text-align: left; background: var(--accent-tint); border-color: var(--accent);
   touch-action: none; user-select: none;
 }
+/* on a phone the record button stays under the thumb */
+@media (max-width: 760px) {
+  .touch body.operator { padding-bottom: 130px; }
+  .touch body.operator .mic { position: fixed; left: 8px; right: 8px; bottom: 8px; width: auto; z-index: 5; box-shadow: 0 4px 16px rgb(0 0 0 / 25%); }
+  .touch body.operator .mic-text > span { display: none; }
+}
 .mic:hover { background: #dde7fc; }
 .mic:active { background: #dde7fc; }
 .mic-disc { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #fff; }
