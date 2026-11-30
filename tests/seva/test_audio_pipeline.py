@@ -71,6 +71,19 @@ def test_speakable_has_only_native_script():
         assert not any(c.isascii() and c.isalnum() for c in text), text
 
 
+def test_speakable_never_leaves_a_scrap_of_a_sentence():
+    # The voice swallows words given on their own: digits and short follow-ups
+    # must be spoken with the rest of their sentence.
+    assert speakable("ಒಂದು, ಒಂಬತ್ತು, ಆರು, ಒಂದು. ಸರಿ ಇದೆಯಾ?", "kn") == [
+        "ಒಂದು ಒಂಬತ್ತು ಆರು ಒಂದು ಸರಿ ಇದೆಯಾ"
+    ]
+    assert speakable("ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಜಮೀನು ಇದೆಯಾ? ಎಷ್ಟು?", "kn") == [
+        "ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಜಮೀನು ಇದೆಯಾ ಎಷ್ಟು"
+    ]
+    # Full sentences still get their own pause.
+    assert len(speakable("ಇದು ಮೊದಲ ವಾಕ್ಯ. ಇದು ಎರಡನೇ ವಾಕ್ಯ.", "kn")) == 2
+
+
 def test_missing_model_is_a_clear_error_not_a_download(monkeypatch):
     import sayit.seva.asr_adapter as adapter
     from sayit.core.asr.language_routing import RouteResult
