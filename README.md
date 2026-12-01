@@ -29,6 +29,45 @@ Speak naturally. Turn speech into clean text. Capture ideas, manage reminders, a
 
 ---
 
+## Two programs in this repository
+
+| Program | What it is | Start from source | Guide |
+|---|---|---|---|
+| **SayIt** | Desktop voice typing and productivity app | `uv run python -m sayit` | This page |
+| **SayIt Seva** | Voice-first pension assistant for service centres (demo) | `uv run python -m sayit.seva --demo` | [Seva guide](src/sayit/seva/README.md) |
+
+### SayIt Seva
+
+An operator helps a citizen apply for an old-age pension. The citizen speaks Kannada or Hindi, hears each value repeated back and confirms it aloud. The operator works in English. **It is a demo: nothing is sent to any government portal.**
+
+- Speech recognition and spoken replies run on the computer or phone.
+- It compares document values and flags differences; it never changes them.
+- Fixed, tested code does the income, land and age calculations. No language model is used.
+- It runs on a laptop (from source or as a Windows `.exe` you build) and on [Android](android/README.md).
+
+```powershell
+git clone https://github.com/VptrCipher/SayIt-Seva
+cd SayIt-Seva
+uv sync
+uv run python tools/seva_setup.py
+uv run python -m sayit.seva --demo
+```
+
+The setup step downloads about 1.1 GB of models once. The voices are licensed for **non-commercial use only**. Real-world accuracy has not been measured, and the Kannada and Hindi prompts have not been reviewed by a native speaker.
+
+### New in SayIt since v0.2.0
+
+These are in the source code but **not in the v0.2.0 installers** linked below:
+
+- Hands-free recording: press once to start and again to stop.
+- Ten more dictation languages, thirteen in total.
+- Recordings with only silence or background noise are not transcribed.
+- Optional removal of "um" and "uh" in English.
+- Searchable history with a Copy button.
+- Interrupted model downloads continue where they stopped.
+
+---
+
 ## The SayIt experience
 
 SayIt is built around a simple idea: voice should be a first-class way to work on your computer, not another isolated transcription box.
@@ -77,8 +116,8 @@ The transcription interface has been updated around clear, visible workflow stat
 ### What happens when you dictate?
 
 1. **Ready** — SayIt waits for your configured global shortcut.
-2. **Listening** — hold `Ctrl + Space`; a compact floating pill appears with the SI mark and audio-responsive waveform.
-3. **Transcribing** — release the shortcut; the local recognition pipeline processes the captured utterance.
+2. **Listening** — hold `Ctrl + Space` (or press it once in hands-free mode); a compact floating pill appears with the SI mark and audio-responsive waveform.
+3. **Transcribing** — release the shortcut (or press it again); the local recognition pipeline processes the captured utterance.
 4. **Transcript ready** — the result appears on the Home view and is routed to the active destination.
 
 The listening indicator stays separate from the main window, so you can see recording feedback while working in another application. State transitions use the app's reduced-motion-aware motion system.
@@ -89,7 +128,7 @@ The listening indicator stays separate from the main window, so you can see reco
 
 SayIt is a local-first desktop voice-typing and productivity application. It combines on-device speech recognition with deterministic transcript intelligence, a conversational assistant, a floating Voice Widget, local Notes, and a persistent reminder workflow.
 
-The core dictation path is deliberately direct: **hold the shortcut → speak → release → review the transcript → insert it into your active application.** No cloud transcription account or API key is required for core dictation.
+The core dictation path is deliberately direct: **hold the shortcut → speak → release → the transcript is inserted into your active application.** Hands-free mode replaces holding with two presses. No cloud transcription account or API key is required for core dictation.
 
 ## Why SayIt?
 
@@ -97,7 +136,7 @@ The core dictation path is deliberately direct: **hold the shortcut → speak �
 |---|---|
 | Local-first | Speech recognition runs on your own machine using Sherpa-ONNX. |
 | Desktop-wide | Dictated text can be inserted into applications that support clipboard paste. |
-| Multilingual | English, Hindi, and Kannada recognition with language-aware model routing. |
+| Multilingual | English and twelve Indian languages, with language-aware model routing. |
 | Configurable | Customize vocabulary, snippets, shortcuts, and formatting profiles. |
 | Explainable | Local correction rules are deterministic and can be disabled. |
 | Privacy-conscious | Cloud enhancement and saved history are opt-in. |
@@ -124,11 +163,11 @@ The core dictation path is deliberately direct: **hold the shortcut → speak �
 
 <img src="docs/assets/sayit-recording.png" alt="SayIt live recording state" width="420"/>
 
-**Recognition is utterance-based:** SayIt transcribes after you release the shortcut; it is not a continuous live-captioning system.
+**Recognition is utterance-based:** SayIt transcribes after the recording ends; it is not a continuous live-captioning system.
 
 ### 2. Multilingual speech recognition
 
-SayIt supports three dictation languages through compatible local recognition models.
+SayIt supports thirteen dictation languages through local recognition models. v0.2.0 installers include English, Hindi and Kannada only.
 
 | Language | Model | Role |
 |---|---|---|
@@ -136,8 +175,11 @@ SayIt supports three dictation languages through compatible local recognition mo
 | English | Whisper Small | Alternative, higher-accuracy-oriented model |
 | Hindi | IndicConformer Hindi INT8 | Hindi recognition |
 | Kannada | IndicConformer Kannada INT8 | Kannada recognition |
+| Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese, Urdu | IndicConformer INT8, one per language | New since v0.2.0; about 200 MB each, downloaded when chosen |
 
-Language-aware routing prevents Hindi or Kannada sessions from silently falling back to an English-only recognizer.
+The ten new models have been checked to download, load and write in their own script. **Their accuracy has not been measured.**
+
+Language-aware routing prevents an Indian-language session from silently falling back to an English-only recognizer.
 
 ### 3. Intelligent text processing
 
@@ -263,7 +305,7 @@ flowchart TD
     J --> K["User confirmation"]
 ```
 
-SayIt processes a completed utterance after the recording shortcut is released. It does not continuously transcribe speech in real time.
+SayIt processes a completed utterance after the recording ends. It does not continuously transcribe speech in real time.
 
 The production-validated recognition path uses CPU inference. CUDA, DirectML, and Vulkan are experimental research directions, not supported end-to-end production backends.
 
@@ -344,7 +386,7 @@ Compare the resulting hash with the corresponding value in `checksums.txt` or th
 6. Place your cursor in an application that accepts text input.
 7. Hold `Ctrl + Space`, speak, and release.
 
-Use the Full Offline installer when you want all four supported speech models available without downloading those model weights separately.
+Use the Full Offline installer when you want its four speech models available without downloading them separately.
 
 ### Linux
 
@@ -384,7 +426,7 @@ This is separate from core speech recognition. Raw microphone audio is not sent 
 
 ### Offline behavior
 
-The Full Offline Windows installer bundles all four speech models, allowing speech recognition with those models without a separate model download.
+The Full Offline Windows installer bundles four speech models, allowing speech recognition with those models without a separate model download.
 
 The smaller Windows installer and Linux AppImage obtain speech models on demand.
 
@@ -453,6 +495,10 @@ A future public macOS release requires:
 - Verify the configured shortcut in Settings.
 - On Linux, identify whether the session is X11 or Wayland and check the desktop's global-shortcut permissions.
 
+### Nothing is typed after speaking
+
+Newer source builds skip a recording in which no speech is detected. Check the microphone, speak closer to it, or turn off **Type nothing when no speech is heard** in Settings.
+
 ### SayIt does not transcribe
 
 - Confirm microphone access.
@@ -488,7 +534,7 @@ For an unresolved issue, open a [GitHub issue](https://github.com/VptrCipher/Say
 | Application language | Python 3.12+ |
 | Desktop interface | PySide6 / Qt |
 | Speech recognition | Sherpa-ONNX |
-| Models | Parakeet, Whisper, IndicConformer |
+| Models | Parakeet, Whisper, IndicConformer; Silero for voice detection |
 | Audio processing | sounddevice, NumPy |
 | Global input | pynput and platform-specific hotkey backends |
 | Text insertion | Clipboard integration and OS-specific paste |
@@ -515,8 +561,8 @@ For an unresolved issue, open a [GitHub issue](https://github.com/VptrCipher/Say
 ### Clone and install
 
 ```bash
-git clone https://github.com/VptrCipher/SayIt.git
-cd SayIt
+git clone https://github.com/VptrCipher/SayIt-Seva.git
+cd SayIt-Seva
 
 uv sync --frozen
 ```
@@ -527,10 +573,7 @@ uv sync --frozen
 uv run python -m sayit
 ```
 
-### SayIt Seva
-
-The voice-first pension assistant demo is a separate program with its own
-setup: see [src/sayit/seva/README.md](src/sayit/seva/README.md).
+SayIt Seva needs one more setup step; see [SayIt Seva](#sayit-seva) above.
 
 ### Run tests
 
@@ -541,14 +584,16 @@ uv run pytest -m "not slow"
 ### Project structure
 
 ```text
-SayIt/
+SayIt-Seva/
 ├── .github/
 │   └── workflows/           # CI and release workflows
+├── android/                 # SayIt Seva phone app
 ├── docs/                    # Documentation and screenshots
 ├── icons/                   # Application icons
 ├── scripts/                 # Build and model utilities
 ├── src/
 │   └── sayit/
+│       ├── seva/             # SayIt Seva: pension assistant
 │       ├── core/
 │       │   ├── asr/          # Speech recognition and models
 │       │   ├── conversation/ # Conversational assistant
@@ -557,6 +602,7 @@ SayIt/
 │       ├── ui/               # Desktop interface
 │       └── utils/            # Platform capabilities
 ├── tests/                   # Automated test suite
+├── tools/                   # Seva setup, packaging and evaluation
 ├── website/                 # Product website and download center
 ├── installer.iss            # Windows on-demand installer
 ├── installer-offline.iss    # Windows Full Offline installer
@@ -603,6 +649,8 @@ Key upstream projects:
 - [NVIDIA Parakeet TDT 0.6B v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) — English speech recognition.
 - [OpenAI Whisper](https://github.com/openai/whisper) — alternative English recognition.
 - [AI4Bharat](https://github.com/AI4Bharat) — Indic speech-recognition models.
+- [Silero VAD](https://github.com/snakers4/silero-vad) — voice detection (MIT).
+- [Meta MMS-TTS](https://huggingface.co/willwade/mms-tts-multilingual-models-onnx) — SayIt Seva voices (CC-BY-NC 4.0, non-commercial).
 - [PySide6 / Qt](https://www.qt.io/) — desktop interface.
 
 ---
