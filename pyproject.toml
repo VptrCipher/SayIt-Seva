@@ -50,7 +50,7 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-sayit = ["_vendor/linux/libportaudio.so*"]
+sayit = ["_vendor/linux/libportaudio.so*", "core/audio/vad/*"]
 
 [dependency-groups]
 dev = [

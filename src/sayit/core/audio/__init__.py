@@ -8,6 +8,7 @@ from .audio_processor import (
 )
 from .mic_test import MicrophoneTestController, MicTestResult, classify_signal
 from .recorder import AudioDevice, AudioRecorder
+from .voice_activity import has_speech
 
 __all__ = [
     "AudioProcessor",
@@ -16,6 +17,7 @@ __all__ = [
     "get_audio_processor",
     "needs_chunking",
     "has_sound",
+    "has_speech",
     "AudioRecorder",
     "AudioDevice",
     "MicrophoneTestController",

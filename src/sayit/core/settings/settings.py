@@ -31,9 +31,11 @@ FALLBACK_MODEL_ID = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 WHISPER_CPU_THREAD_CHOICES = (4, 6, 8)
 DEFAULT_WHISPER_CPU_THREADS = 4
 
-# Supported dictation languages (initial Bharat scope). English preserves all
-# existing behaviour; Hindi/Kannada route to IndicConformer CTC models.
-SUPPORTED_LANGUAGES = ("en", "hi", "kn")
+# Supported dictation languages. English preserves all existing behaviour; the
+# Indian languages route to AI4Bharat IndicConformer CTC models.
+SUPPORTED_LANGUAGES = (
+    "en", "hi", "kn", "ta", "te", "ml", "mr", "bn", "gu", "pa", "or", "as", "ur",
+)
 DEFAULT_LANGUAGE = "en"
 
 
@@ -178,6 +180,8 @@ class Settings(BaseModel):
     # Transcribe nothing when the microphone picked up only silence, so the
     # speech model cannot invent words from it.
     skip_silent_recordings: bool = True
+    # Drop "um", "uh" and similar from English dictation. Off by default.
+    remove_filler_words: bool = False
 
     context_detection_enabled: bool = True
     context_override: str = "auto"

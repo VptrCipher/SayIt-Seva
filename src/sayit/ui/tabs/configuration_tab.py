@@ -159,8 +159,11 @@ class ConfigurationTab(QWidget):
         self._recording_mode_combo.setAccessibleName("Recording mode")
         hotkey_layout.addRow("Mode:", self._recording_mode_combo)
 
-        self._skip_silent_cb = QCheckBox("Type nothing when no sound is heard")
+        self._skip_silent_cb = QCheckBox("Type nothing when no speech is heard")
         hotkey_layout.addRow("", self._skip_silent_cb)
+
+        self._remove_fillers_cb = QCheckBox("Remove “um” and “uh” (English only)")
+        hotkey_layout.addRow("", self._remove_fillers_cb)
 
         instructions = QLabel(
             "Click the shortcut field and press your desired key combination.\n"
@@ -942,6 +945,7 @@ class ConfigurationTab(QWidget):
             max(0, self._recording_mode_combo.findData(self._settings.recording_mode))
         )
         self._skip_silent_cb.setChecked(self._settings.skip_silent_recordings)
+        self._remove_fillers_cb.setChecked(self._settings.remove_filler_words)
         self._autostart_cb.setChecked(self._settings.auto_start_on_login)
 
         self._technical_correction_cb.setChecked(
@@ -1026,6 +1030,7 @@ class ConfigurationTab(QWidget):
         self._settings.start_minimized = self._start_minimized_cb.isChecked()
         self._settings.recording_mode = self._recording_mode_combo.currentData()
         self._settings.skip_silent_recordings = self._skip_silent_cb.isChecked()
+        self._settings.remove_filler_words = self._remove_fillers_cb.isChecked()
         self._settings.auto_start_on_login = self._autostart_cb.isChecked()
 
         self._settings.technical_correction_enabled = (

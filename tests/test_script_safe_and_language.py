@@ -91,7 +91,8 @@ class TestDictationLanguagePersistence:
 
 
 class TestOnboardingLanguagePage:
-    def test_language_page_offers_three_languages(self, qtbot):
+    def test_language_page_offers_every_supported_language(self, qtbot):
+        from src.sayit.core.settings.settings import SUPPORTED_LANGUAGES
         from src.sayit.ui.setup_wizard import LanguagePage
 
         page = LanguagePage()
@@ -100,7 +101,7 @@ class TestOnboardingLanguagePage:
             page._language_combo.itemData(i)
             for i in range(page._language_combo.count())
         }
-        assert codes == {"en", "hi", "kn"}
+        assert codes == set(SUPPORTED_LANGUAGES)
         # English pre-selected by default.
         assert page.get_selected_language() == "en"
 

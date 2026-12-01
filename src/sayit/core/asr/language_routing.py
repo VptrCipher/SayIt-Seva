@@ -33,6 +33,16 @@ DEFAULT_MODEL_BY_LANGUAGE = {
     "en": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
     "hi": "indicconformer-hi-int8",
     "kn": "indicconformer-kn-int8",
+    "ta": "indicconformer-ta-int8",
+    "te": "indicconformer-te-int8",
+    "ml": "indicconformer-ml-int8",
+    "mr": "indicconformer-mr-int8",
+    "bn": "indicconformer-bn-int8",
+    "gu": "indicconformer-gu-int8",
+    "pa": "indicconformer-pa-int8",
+    "or": "indicconformer-or-int8",
+    "as": "indicconformer-as-int8",
+    "ur": "indicconformer-ur-int8",
 }
 
 

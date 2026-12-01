@@ -86,5 +86,205 @@
                 "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
             }
         ]
+    },
+    {
+        "id": "indicconformer-ta-int8",
+        "name": "IndicConformer Tamil (Int8)",
+        "type": "nemo_ctc",
+        "language": "ta",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/ta/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "abb7b59d706b8d27ba3fb5e5e3db7671c9e1a09bf7bc6122de507c60030e65fb"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-te-int8",
+        "name": "IndicConformer Telugu (Int8)",
+        "type": "nemo_ctc",
+        "language": "te",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/te/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "710f176e33080f1be84b4f38bb5f33be3f522dcf4f191bf4d5cc89f7a85924f3"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-ml-int8",
+        "name": "IndicConformer Malayalam (Int8)",
+        "type": "nemo_ctc",
+        "language": "ml",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/ml/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "dcbdfa9f773db910508b40b703cb76c5974e8d4c6f123ea81265b40853c3f0c2"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-mr-int8",
+        "name": "IndicConformer Marathi (Int8)",
+        "type": "nemo_ctc",
+        "language": "mr",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/mr/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "1ea81e55c4b9b12624c9d02a5b9c1b6f7c871c78a55ff52d333f81cb5136eaf2"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-bn-int8",
+        "name": "IndicConformer Bengali (Int8)",
+        "type": "nemo_ctc",
+        "language": "bn",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/bn/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "e9120a534f69df065314be468bf15579f1b92a4cd8c07ad119b80b69244718a8"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-gu-int8",
+        "name": "IndicConformer Gujarati (Int8)",
+        "type": "nemo_ctc",
+        "language": "gu",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/gu/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "822ed7f0b809bbd479275bf91c913d05564b88c0d082bbcba2f37999b88cb598"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-pa-int8",
+        "name": "IndicConformer Punjabi (Int8)",
+        "type": "nemo_ctc",
+        "language": "pa",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/pa/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "ccd02e5ae7e71b6719de517c2819ce570247c1d9e79b3348e76cfd5eb3e5dbbc"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-or-int8",
+        "name": "IndicConformer Odia (Int8)",
+        "type": "nemo_ctc",
+        "language": "or",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/or/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "31730e06bd186bca5c3214003c2a0b5eeb3234d079b5b81aa72547adbe1c9be7"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-as-int8",
+        "name": "IndicConformer Assamese (Int8)",
+        "type": "nemo_ctc",
+        "language": "as",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/as/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "b8c027e8ab6c9f64417a879b85c61254aefc3557b1875bf793fb5a33abb20426"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
+    },
+    {
+        "id": "indicconformer-ur-int8",
+        "name": "IndicConformer Urdu (Int8)",
+        "type": "nemo_ctc",
+        "language": "ur",
+        "source": "ai4bharat/IndicConformer via parismitaglobalsolutions/indicconformer-sherpa-onnx @ 9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "license": "MIT (AI4Bharat IndicConformer)",
+        "files": [
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/ur/model.int8.onnx",
+                "dest": "model.int8.onnx",
+                "sha256": "0239f1c371a38f7623f29a8d7bae79f91f16f58aba45ea67103630dbb425cb07"
+            },
+            {
+                "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+                "dest": "tokens.txt",
+                "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+            }
+        ]
     }
 ]

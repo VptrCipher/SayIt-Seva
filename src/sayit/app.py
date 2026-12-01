@@ -19,7 +19,7 @@ from .core.asr import (
 )
 from .core.asr.intelligence_pipeline import IntelligencePipeline
 from .core.asr.pipeline_timing import PipelineTiming
-from .core.audio import AudioRecorder, has_sound
+from .core.audio import AudioRecorder, has_sound, has_speech
 from .core.context import ContextEngine
 from .core.input import HotkeyListener
 from .core.intelligence import IntelligenceOrchestrator, OrchestratorConfig
@@ -847,13 +847,13 @@ class TranscribeApp(QObject):
             return
 
         sample_rate = self._settings.sample_rate
-        if self._settings.skip_silent_recordings and not has_sound(
-            audio_data, sample_rate
+        if self._settings.skip_silent_recordings and not (
+            has_sound(audio_data, sample_rate) and has_speech(audio_data, sample_rate)
         ):
-            logger.info("Recording was silent; nothing transcribed")
+            logger.info("No speech in the recording; nothing transcribed")
             self._set_state(AppState.IDLE)
             self._tray.notify(
-                "No sound heard, so nothing was typed. Check your microphone."
+                "No speech heard, so nothing was typed. Check your microphone."
             )
             return
 
@@ -915,6 +915,8 @@ class TranscribeApp(QObject):
             snippets=snippets_from_any(self._settings.snippets),
             recent_output=self._output_buffer.current,
             post_asr_pipeline=self._get_post_asr_pipeline(),
+            remove_fillers=self._settings.remove_filler_words
+            and self._settings.dictation_language == "en",
         )
         self._transcription_worker.finished.connect(
             partial(self._on_transcription_complete, job_id)

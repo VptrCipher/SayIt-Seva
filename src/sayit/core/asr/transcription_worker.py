@@ -11,6 +11,7 @@ from ..transcript_processor import (
     LLMProcessor,
     apply_vocabulary_replacements,
 )
+from ..transcript_processor.filler_words import remove_filler_words
 from .transcriber import TranscriptionEngine
 
 logger = get_logger(__name__)
@@ -61,6 +62,7 @@ class TranscriptionWorkerThread(QThread):
         snippets=None,
         recent_output=None,
         post_asr_pipeline=None,
+        remove_fillers: bool = False,
     ):
 
         super().__init__(parent)
@@ -88,6 +90,7 @@ class TranscriptionWorkerThread(QThread):
         # is fail-safe (returns the text unchanged on any error). When None, the
         # pipeline is byte-identical to today's behavior.
         self._post_asr_pipeline = post_asr_pipeline
+        self._remove_fillers = remove_fillers
         # Phase 6H: optional privacy-safe timing object owned by the caller. The
         # worker only records stage marks on it; it never logs transcript text.
         self._timing = timing
@@ -298,6 +301,9 @@ class TranscriptionWorkerThread(QThread):
                 processed_text = apply_vocabulary_replacements(
                     corrected_text, self._vocabulary_replacements
                 )
+
+            if self._remove_fillers and not intel_skip_correction:
+                processed_text = remove_filler_words(processed_text)
 
             final_text = processed_text
             enhanced_text = None
