@@ -19,7 +19,7 @@ from .core.asr import (
 )
 from .core.asr.intelligence_pipeline import IntelligencePipeline
 from .core.asr.pipeline_timing import PipelineTiming
-from .core.audio import AudioRecorder
+from .core.audio import AudioRecorder, has_sound, has_speech
 from .core.context import ContextEngine
 from .core.input import HotkeyListener
 from .core.intelligence import IntelligenceOrchestrator, OrchestratorConfig
@@ -33,6 +33,7 @@ from .core.reminders import (
 )
 from .core.safezones import is_protected
 from .core.settings import (
+    TOGGLE_MODE,
     TranscriptionRecord,
     add_history_record,
     get_settings,
@@ -185,8 +186,13 @@ class TranscribeApp(QObject):
         self._tray.voice_widget_requested.connect(self._toggle_voice_widget)
         self._tray.assistant_requested.connect(self._show_chat_panel)
         self._tray.reminders_requested.connect(self._show_reminders_panel)
-        self._hotkey_listener.hotkey_pressed.connect(self._start_recording)
-        self._hotkey_listener.hotkey_released.connect(self._stop_recording)
+        self._hotkey_listener.hotkey_pressed.connect(self._on_hotkey_down)
+        self._hotkey_listener.hotkey_released.connect(self._on_hotkey_up)
+        # Hands-free mode has no key to let go of, so a forgotten recording is
+        # ended after a limit.
+        self._hands_free_limit = QTimer()
+        self._hands_free_limit.setSingleShot(True)
+        self._hands_free_limit.timeout.connect(self._stop_recording)
         self._hotkey_listener.cancel_requested.connect(self._cancel_current)
 
         # v0.2.0 Notes + Voice Widget. Lazily created. Dictate-to-Note is an
@@ -738,6 +744,22 @@ class TranscribeApp(QObject):
             self._model_loader_thread.cancel()
         self._hide_download_dialog(success=False)
 
+    HANDS_FREE_LIMIT_MS = 10 * 60 * 1000
+
+    def _on_hotkey_down(self) -> None:
+        if self._settings.recording_mode != TOGGLE_MODE:
+            self._start_recording()
+        elif self._state == AppState.RECORDING:
+            self._stop_recording()
+        else:
+            self._start_recording()
+            if self._state == AppState.RECORDING:
+                self._hands_free_limit.start(self.HANDS_FREE_LIMIT_MS)
+
+    def _on_hotkey_up(self) -> None:
+        if self._settings.recording_mode != TOGGLE_MODE:
+            self._stop_recording()
+
     def _start_recording(self) -> None:
         # Only start recording from IDLE/ERROR. Never start while already
         # recording, transcribing, or shutting down.
@@ -791,6 +813,7 @@ class TranscribeApp(QObject):
 
     def _teardown_recording_ui(self) -> None:
         """Stop the level timer and hide the recording overlay. Idempotent."""
+        self._hands_free_limit.stop()
         self._audio_level_timer.stop()
         self._recording_toast.hide_recording()
         self._recording_toast.set_level(0.0)
@@ -824,6 +847,16 @@ class TranscribeApp(QObject):
             return
 
         sample_rate = self._settings.sample_rate
+        if self._settings.skip_silent_recordings and not (
+            has_sound(audio_data, sample_rate) and has_speech(audio_data, sample_rate)
+        ):
+            logger.info("No speech in the recording; nothing transcribed")
+            self._set_state(AppState.IDLE)
+            self._tray.notify(
+                "No speech heard, so nothing was typed. Check your microphone."
+            )
+            return
+
         audio_seconds = len(audio_data) / sample_rate if sample_rate else 0.0
 
         self._set_state(AppState.TRANSCRIBING)
@@ -882,6 +915,8 @@ class TranscribeApp(QObject):
             snippets=snippets_from_any(self._settings.snippets),
             recent_output=self._output_buffer.current,
             post_asr_pipeline=self._get_post_asr_pipeline(),
+            remove_fillers=self._settings.remove_filler_words
+            and self._settings.dictation_language == "en",
         )
         self._transcription_worker.finished.connect(
             partial(self._on_transcription_complete, job_id)
@@ -1154,6 +1189,9 @@ class TranscribeApp(QObject):
         self._recorder.sample_rate = self._settings.sample_rate
         self._recorder.device = self._settings.input_device
         self._hotkey_listener.update_settings(self._settings)
+        # Refresh the shortcut hints for a changed shortcut or recording mode.
+        if self._state == AppState.IDLE:
+            self._set_state(AppState.IDLE)
 
         # Keep the context engine reading from the current settings object.
         self._context_engine._settings = self._settings

@@ -108,7 +108,12 @@ The core dictation path is deliberately direct: **hold the shortcut â†’ speak â†
 ### 1. Push-to-talk voice typing
 
 - Configurable global keyboard shortcut; default: `Ctrl + Space`.
-- Hold to record and release to transcribe.
+- Hold to record and release to transcribe, or switch to hands-free mode (press to start, press to stop; stops by itself after 10 minutes).
+- A recording with no speech (silence or only background noise) is not transcribed, so no words are invented from it.
+- Optional removal of "um" and "uh" from English dictation.
+- Dictation in English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese and Urdu. Each language's model is downloaded only when chosen.
+- An interrupted model download continues where it stopped.
+- Transcript history, when turned on, can be searched and copied.
 - A separate floating recording pill carries the neon-orange SI identity and a live 11-bar waveform responsive to microphone audio level / spectrum.
 - Home reflects the real workflow: **Ready**, **Listening**, **Transcribing**, then the latest completed transcript.
 - The transcript result is selectable and remains available for recovery if insertion fails.

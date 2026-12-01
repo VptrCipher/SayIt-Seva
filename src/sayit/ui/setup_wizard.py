@@ -28,11 +28,21 @@ LANGUAGE_CHOICES = [
     ("English", "en"),
     ("हिन्दी (Hindi)", "hi"),
     ("ಕನ್ನಡ (Kannada)", "kn"),
+    ("தமிழ் (Tamil)", "ta"),
+    ("తెలుగు (Telugu)", "te"),
+    ("മലയാളം (Malayalam)", "ml"),
+    ("मराठी (Marathi)", "mr"),
+    ("বাংলা (Bengali)", "bn"),
+    ("ગુજરાતી (Gujarati)", "gu"),
+    ("ਪੰਜਾਬੀ (Punjabi)", "pa"),
+    ("ଓଡ଼ିଆ (Odia)", "or"),
+    ("অসমীয়া (Assamese)", "as"),
+    ("اردو (Urdu)", "ur"),
 ]
 
 
 class LanguagePage(QWizardPage):
-    """Choose the dictation language (English / Hindi / Kannada).
+    """Choose the dictation language (English or an Indian language).
 
     The selection drives which speech model the next step offers and is
     persisted to ``dictation_language``. English is pre-selected so returning
@@ -57,11 +67,10 @@ class LanguagePage(QWizardPage):
         layout.addWidget(self._language_combo)
 
         info = QLabel(
-            "English uses the on-device Parakeet model. Hindi and Kannada use "
-            "the on-device AI4Bharat IndicConformer models and are written in "
-            "their native scripts (Devanagari for Hindi, Kannada script for "
-            "Kannada). You can change the language later in Settings. The right "
-            "model for your language is downloaded in the next step."
+            "English uses the on-device Parakeet model. The Indian languages "
+            "use on-device AI4Bharat IndicConformer models and are written in "
+            "their own scripts. You can change the language later in Settings. "
+            "The right model for your language is downloaded in the next step."
         )
         info.setStyleSheet("color: gray; font-size: 11px;")
         info.setWordWrap(True)

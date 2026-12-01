@@ -29,7 +29,7 @@ from ...core.asr.models.registry import (
 from ...core.audio import AudioRecorder
 from ...core.context import PROFILE_DESCRIPTIONS, Profile
 from ...core.context.profiles import AUTO
-from ...core.settings import HotkeyConfig, Settings
+from ...core.settings import HOLD_MODE, TOGGLE_MODE, HotkeyConfig, Settings
 from ..download_dialog import ModelDownloadThread
 
 
@@ -145,15 +145,30 @@ class ConfigurationTab(QWidget):
         widget = QWidget()
         layout = QVBoxLayout(widget)
 
-        hotkey_group = QGroupBox("Push-to-Talk Hotkey")
+        hotkey_group = QGroupBox("Recording Shortcut")
         hotkey_layout = QFormLayout(hotkey_group)
 
         self._hotkey_edit = QKeySequenceEdit()
-        hotkey_layout.addRow("Hold to record:", self._hotkey_edit)
+        hotkey_layout.addRow("Shortcut:", self._hotkey_edit)
+
+        self._recording_mode_combo = QComboBox()
+        self._recording_mode_combo.addItem("Hold to record", HOLD_MODE)
+        self._recording_mode_combo.addItem(
+            "Hands-free: press to start, press to stop", TOGGLE_MODE
+        )
+        self._recording_mode_combo.setAccessibleName("Recording mode")
+        hotkey_layout.addRow("Mode:", self._recording_mode_combo)
+
+        self._skip_silent_cb = QCheckBox("Type nothing when no speech is heard")
+        hotkey_layout.addRow("", self._skip_silent_cb)
+
+        self._remove_fillers_cb = QCheckBox("Remove “um” and “uh” (English only)")
+        hotkey_layout.addRow("", self._remove_fillers_cb)
 
         instructions = QLabel(
-            "Click the field above and press your desired key combination.\n"
-            "The recording will start when you hold the keys and stop when you release."
+            "Click the shortcut field and press your desired key combination.\n"
+            "Esc cancels a recording. Hands-free recording stops by itself "
+            "after 10 minutes."
         )
         instructions.setStyleSheet("color: gray; font-size: 11px;")
         instructions.setWordWrap(True)
@@ -926,6 +941,11 @@ class ConfigurationTab(QWidget):
     def load_settings(self) -> None:
 
         self._start_minimized_cb.setChecked(self._settings.start_minimized)
+        self._recording_mode_combo.setCurrentIndex(
+            max(0, self._recording_mode_combo.findData(self._settings.recording_mode))
+        )
+        self._skip_silent_cb.setChecked(self._settings.skip_silent_recordings)
+        self._remove_fillers_cb.setChecked(self._settings.remove_filler_words)
         self._autostart_cb.setChecked(self._settings.auto_start_on_login)
 
         self._technical_correction_cb.setChecked(
@@ -1008,6 +1028,9 @@ class ConfigurationTab(QWidget):
                 return False
 
         self._settings.start_minimized = self._start_minimized_cb.isChecked()
+        self._settings.recording_mode = self._recording_mode_combo.currentData()
+        self._settings.skip_silent_recordings = self._skip_silent_cb.isChecked()
+        self._settings.remove_filler_words = self._remove_fillers_cb.isChecked()
         self._settings.auto_start_on_login = self._autostart_cb.isChecked()
 
         self._settings.technical_correction_enabled = (

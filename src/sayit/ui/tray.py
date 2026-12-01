@@ -6,6 +6,7 @@ from PySide6.QtGui import QAction, QBrush, QColor, QIcon, QPainter, QPen, QPixma
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from .. import __display_name__
+from ..core.settings import get_settings
 
 
 class TrayStatus(Enum):
@@ -90,13 +91,25 @@ class SystemTray(QObject):
         self._status = status
         self._update_icon()
         status_texts = {
-            TrayStatus.IDLE: "Ready — hold Ctrl + Space to speak",
+            TrayStatus.IDLE: self._ready_text(),
             TrayStatus.LOADING: "Preparing…",
             TrayStatus.RECORDING: "Listening…",
             TrayStatus.PROCESSING: "Transcribing…",
             TrayStatus.ERROR: f"Error: {message}",
         }
         self._status_action.setText(status_texts.get(status, "Unknown"))
+
+    @staticmethod
+    def _ready_text() -> str:
+        settings = get_settings()
+        verb = settings.shortcut_verb().lower()
+        return f"Ready — {verb} {settings.hotkey.to_display_string()} to speak"
+
+    def notify(self, text: str) -> None:
+        if self._tray_icon:
+            self._tray_icon.showMessage(
+                __display_name__, text, QSystemTrayIcon.Information, 4000
+            )
 
     def _update_icon(self) -> None:
         status_colors: Dict[TrayStatus, QColor] = {

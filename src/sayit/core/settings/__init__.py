@@ -1,4 +1,6 @@
 from .settings import (
+    HOLD_MODE,
+    TOGGLE_MODE,
     HotkeyConfig,
     LLMProviderSettings,
     Settings,
@@ -14,6 +16,8 @@ from .settings import (
 )
 
 __all__ = [
+    "HOLD_MODE",
+    "TOGGLE_MODE",
     "HotkeyConfig",
     "LLMProviderSettings",
     "Settings",

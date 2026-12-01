@@ -31,9 +31,11 @@ FALLBACK_MODEL_ID = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 WHISPER_CPU_THREAD_CHOICES = (4, 6, 8)
 DEFAULT_WHISPER_CPU_THREADS = 4
 
-# Supported dictation languages (initial Bharat scope). English preserves all
-# existing behaviour; Hindi/Kannada route to IndicConformer CTC models.
-SUPPORTED_LANGUAGES = ("en", "hi", "kn")
+# Supported dictation languages. English preserves all existing behaviour; the
+# Indian languages route to AI4Bharat IndicConformer CTC models.
+SUPPORTED_LANGUAGES = (
+    "en", "hi", "kn", "ta", "te", "ml", "mr", "bn", "gu", "pa", "or", "as", "ur",
+)
 DEFAULT_LANGUAGE = "en"
 
 
@@ -75,6 +77,10 @@ class HotkeyConfig(BaseModel):
         parts = [mod.capitalize() for mod in self.modifiers]
         parts.append(self.key.capitalize())
         return " + ".join(parts)
+
+
+HOLD_MODE = "hold"
+TOGGLE_MODE = "toggle"
 
 
 class TranscriptionRecord(BaseModel):
@@ -168,6 +174,15 @@ class Settings(BaseModel):
     #                              A concrete value always wins over detection.
     #   context_app_mappings:      user app-substring -> profile value. Merged
     #                              over the built-in default map; user wins.
+    # "hold": record while the shortcut is held. "toggle" (hands-free): press
+    # once to start and again to stop.
+    recording_mode: str = HOLD_MODE
+    # Transcribe nothing when the microphone picked up only silence, so the
+    # speech model cannot invent words from it.
+    skip_silent_recordings: bool = True
+    # Drop "um", "uh" and similar from English dictation. Off by default.
+    remove_filler_words: bool = False
+
     context_detection_enabled: bool = True
     context_override: str = "auto"
     context_app_mappings: Dict[str, str] = Field(default_factory=dict)
@@ -265,6 +280,14 @@ class Settings(BaseModel):
             return v
         return DEFAULT_LANGUAGE
 
+    @field_validator("recording_mode")
+    @classmethod
+    def recording_mode_supported(cls, v):
+        return v if v in (HOLD_MODE, TOGGLE_MODE) else HOLD_MODE
+
+    def shortcut_verb(self) -> str:
+        return "Press" if self.recording_mode == TOGGLE_MODE else "Hold"
+
     @field_validator("whisper_small_cpu_threads")
     @classmethod
     def whisper_threads_in_allowed_set(cls, v):
@@ -340,6 +363,9 @@ class Settings(BaseModel):
                 # validators): an invalid persisted language falls back to en.
                 if settings.dictation_language not in SUPPORTED_LANGUAGES:
                     settings.dictation_language = DEFAULT_LANGUAGE
+
+                if settings.recording_mode not in (HOLD_MODE, TOGGLE_MODE):
+                    settings.recording_mode = HOLD_MODE
 
                 if not settings.enhancements:
                     settings.enhancements = _get_default_enhancements()
