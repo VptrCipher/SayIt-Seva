@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from ... import __display_name__
-from ...core.settings import get_settings
+from ...core.settings import TOGGLE_MODE, get_settings
 from ...core.settings.data_manager import (
     get_all_data_paths,
     schedule_cleanup_and_exit,
@@ -79,7 +79,7 @@ class HomeTab(QWidget):
         root.addSpacing(6)
 
         # Instruction / hint line.
-        self._hint_label = QLabel("Hold  Ctrl + Space  to dictate")
+        self._hint_label = QLabel(self._shortcut_hint())
         self._hint_label.setAlignment(Qt.AlignCenter)
         self._hint_label.setStyleSheet("font-size: 13px; color: rgba(128,128,128,210);")
         root.addWidget(self._hint_label)
@@ -157,6 +157,12 @@ class HomeTab(QWidget):
         bottom.addWidget(self._clear_data_btn)
         root.addLayout(bottom)
 
+    @staticmethod
+    def _shortcut_hint() -> str:
+        settings = get_settings()
+        shortcut = settings.hotkey.to_display_string()
+        return f"{settings.shortcut_verb()}  {shortcut}  to dictate"
+
     def set_state(self, state: "HomeState", transcript: Optional[str] = None) -> None:
         """Render one of the home states. ``transcript`` is only used for COMPLETE."""
         from ..motion import NORMAL, crossfade_text, fade_in
@@ -165,11 +171,16 @@ class HomeTab(QWidget):
 
         if state == HomeState.IDLE:
             crossfade_text(self._state_label, "Ready to speak")
-            self._hint_label.setText("Hold  Ctrl + Space  to dictate")
+            self._hint_label.setText(self._shortcut_hint())
             self._hint_label.show()
         elif state == HomeState.LISTENING:
             crossfade_text(self._state_label, "Listening…")
-            self._hint_label.setText("Release to transcribe  ·  Esc to cancel")
+            stop = (
+                "Press the shortcut again"
+                if get_settings().recording_mode == TOGGLE_MODE
+                else "Release"
+            )
+            self._hint_label.setText(f"{stop} to transcribe  ·  Esc to cancel")
             self._hint_label.show()
         elif state == HomeState.TRANSCRIBING:
             crossfade_text(self._state_label, "Transcribing…")
@@ -177,7 +188,7 @@ class HomeTab(QWidget):
             self._hint_label.hide()
         elif state == HomeState.COMPLETE:
             crossfade_text(self._state_label, "Ready to speak")
-            self._hint_label.setText("Hold  Ctrl + Space  to dictate")
+            self._hint_label.setText(self._shortcut_hint())
             self._hint_label.show()
 
         # Show the real transcript when provided; never fabricate one. The card

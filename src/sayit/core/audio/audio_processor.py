@@ -44,6 +44,35 @@ class AudioPreview:
         return f"{seconds}s"
 
 
+# Loudness (RMS) of a 30 ms frame below which it counts as silence, about
+# -50 dBFS. Deliberately low: a quiet speaker must never be thrown away.
+SPEECH_RMS_FLOOR = 0.003
+SPEECH_MIN_FRAMES = 3
+
+
+def has_sound(audio_data: np.ndarray, sample_rate: int) -> bool:
+    """False only for a recording that is silent throughout.
+
+    This is a loudness check, not speech detection: steady background noise
+    still counts as sound.
+    """
+    try:
+        mono = np.asarray(audio_data, dtype=np.float32)
+    except (TypeError, ValueError):
+        return True  # a check that cannot run must not discard a recording
+    if mono.ndim > 1:
+        mono = mono.mean(axis=1)
+    frame = max(1, int(sample_rate * 0.03))
+    count = len(mono) // frame
+    if count == 0:
+        return False
+    frames = mono[: count * frame].reshape(count, frame)
+    # Ignore any constant offset some microphones add.
+    frames = frames - frames.mean(axis=1, keepdims=True)
+    rms = np.sqrt(np.mean(np.square(frames), axis=1))
+    return int(np.sum(rms >= SPEECH_RMS_FLOOR)) >= SPEECH_MIN_FRAMES
+
+
 def needs_chunking(audio_data: np.ndarray, sample_rate: int) -> bool:
     duration = len(audio_data) / sample_rate
     return duration > MAX_DURATION_SECONDS

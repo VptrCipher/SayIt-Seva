@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QLineEdit,
     QMenu,
     QMessageBox,
     QPushButton,
@@ -44,6 +45,17 @@ class HistoryTab(QWidget):
         self._status_label.hide()
         layout.addWidget(self._status_label)
 
+        self._search_edit = QLineEdit()
+        self._search_edit.setPlaceholderText("Search transcripts")
+        self._search_edit.setAccessibleName("Search history")
+        self._search_edit.setClearButtonEnabled(True)
+        self._search_edit.textChanged.connect(lambda _: self.refresh_history())
+        layout.addWidget(self._search_edit)
+
+        # What the table currently shows, so an unchanged refresh keeps the
+        # user's selection and scroll position.
+        self._shown = None
+
         self._history_table = QTableWidget()
         self._history_table.setColumnCount(3)
         self._history_table.setHorizontalHeaderLabels(
@@ -68,11 +80,18 @@ class HistoryTab(QWidget):
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
 
+        self._copy_btn = QPushButton("Copy")
+        self._copy_btn.setAccessibleName("Copy selected transcript")
+        self._copy_btn.clicked.connect(self._copy_selected)
+        btn_layout.addWidget(self._copy_btn)
+
         clear_btn = QPushButton("Clear History")
         clear_btn.clicked.connect(self._clear_history)
         btn_layout.addWidget(clear_btn)
 
         layout.addLayout(btn_layout)
+        self._history_table.itemSelectionChanged.connect(self._copy_btn_update)
+        self._copy_btn_update()
 
         self.refresh_history()
 
@@ -88,9 +107,24 @@ class HistoryTab(QWidget):
         else:
             self._status_label.hide()
 
-        self._history_table.setRowCount(0)
+        words = self._search_edit.text().casefold().split()
+        matching = [
+            record
+            for record in reversed(records)
+            if all(
+                word in f"{record.raw_text} {record.enhanced_text or ''}".casefold()
+                for word in words
+            )
+        ]
+        shown = [(r.timestamp, r.raw_text, r.enhanced_text) for r in matching]
+        if shown == self._shown:
+            return
+        self._shown = shown
 
-        for record in reversed(records):
+        self._history_table.setRowCount(0)
+        self._copy_btn_update()
+
+        for record in matching:
             row = self._history_table.rowCount()
             self._history_table.insertRow(row)
 
@@ -123,6 +157,21 @@ class HistoryTab(QWidget):
             self._history_table.setItem(row, 2, cost_item)
 
         self._history_table.resizeRowsToContents()
+
+    def _copy_btn_update(self) -> None:
+        button = getattr(self, "_copy_btn", None)
+        if button is not None:
+            button.setEnabled(bool(self._history_table.selectionModel().selectedRows()))
+
+    def _copy_selected(self) -> None:
+        """Copy the selected row's final text: enhanced if present, else raw."""
+        rows = self._history_table.selectionModel().selectedRows()
+        if not rows:
+            return
+        row = rows[0].row()
+        enhanced = self._history_table.item(row, 1).data(Qt.UserRole)
+        text = enhanced or self._history_table.item(row, 0).data(Qt.UserRole)
+        QGuiApplication.clipboard().setText(text)
 
     def _show_context_menu(self, pos) -> None:
         was_active = self._refresh_timer.isActive()

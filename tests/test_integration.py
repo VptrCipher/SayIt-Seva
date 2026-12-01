@@ -1,5 +1,6 @@
 from unittest.mock import ANY, MagicMock, patch
 
+import numpy as np
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
@@ -881,3 +882,35 @@ def test_fallback_does_not_loop_when_fallback_itself_fails(
     )
     app._on_model_loaded(False, "init failed")
     assert app._state == AppState.ERROR
+
+
+@patch("src.sayit.app.TranscriptionWorkerThread")
+def test_silent_recording_is_not_transcribed(
+    MockWorkerThread, mock_dependencies, cleanup_app, qtbot
+):
+    mock_dependencies["recorder"].stop.return_value = np.zeros(16000, dtype=np.float32)
+    app = cleanup_app(TranscribeApp())
+    app._start_recording()
+    app._stop_recording()
+
+    MockWorkerThread.assert_not_called()
+    assert app._state == AppState.IDLE
+    mock_dependencies["tray"].notify.assert_called_once()
+
+
+@patch("src.sayit.app.TranscriptionWorkerThread")
+def test_hands_free_shortcut_drives_the_real_app(
+    MockWorkerThread, mock_dependencies, cleanup_app, qtbot
+):
+    mock_dependencies["settings"].recording_mode = "toggle"
+    app = cleanup_app(TranscribeApp())
+
+    app._hotkey_listener.hotkey_pressed.emit()
+    app._hotkey_listener.hotkey_released.emit()
+    assert app._state == AppState.RECORDING
+    assert app._hands_free_limit.isActive()
+
+    app._hotkey_listener.hotkey_pressed.emit()
+    assert app._state == AppState.TRANSCRIBING
+    assert not app._hands_free_limit.isActive()
+    MockWorkerThread.assert_called_once()

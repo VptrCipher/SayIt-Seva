@@ -3,6 +3,7 @@ from .audio_processor import (
     AudioPreview,
     AudioProcessor,
     get_audio_processor,
+    has_sound,
     needs_chunking,
 )
 from .mic_test import MicrophoneTestController, MicTestResult, classify_signal
@@ -14,6 +15,7 @@ __all__ = [
     "AudioPreview",
     "get_audio_processor",
     "needs_chunking",
+    "has_sound",
     "AudioRecorder",
     "AudioDevice",
     "MicrophoneTestController",
