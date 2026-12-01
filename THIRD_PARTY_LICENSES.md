@@ -2,8 +2,8 @@
 
 This file records licensing information that is useful for a release review. It
 distinguishes the application license, runtime dependency licenses, and speech
-model licenses. It does **not** change any license and does **not** bundle any
-model weights.
+model licenses. It does **not** change any license. The only model weights
+bundled in the repository are for voice detection, described below.
 
 Where a value could not be fully verified from repository files alone, it is
 flagged for owner/legal review rather than asserted.
@@ -35,6 +35,11 @@ This list has not been machine-verified against the lockfile in this effort.
 > should be reviewed for a packaged release. Confirm all dependency licenses
 > against the resolved `uv.lock` versions.
 
+## Bundled voice detection model
+
+`src/sayit/core/audio/vad/silero_vad.onnx` (Silero VAD v4) **is** redistributed
+by this repository, under the MIT License in the `LICENSE` file beside it.
+
 ## Speech models (download-on-demand installer)
 
 For the default download-on-demand installer, model weights are downloaded on
@@ -46,7 +51,7 @@ SHA-256 hashes are recorded in `src/sayit/core/asr/models/models.json`.
 |-------|------------------|-------|
 | NVIDIA Parakeet TDT 0.6B v2 (default) | CC-BY-4.0 | Commercial use permitted; **attribution required**. |
 | OpenAI Whisper (tiny / small / distil-large / large-v3) | MIT | Permissive. |
-| AI4Bharat IndicConformer (Hindi, Kannada) | MIT (AI4Bharat IndicConformer weights) | ONNX/INT8 export packaging by `parismitaglobalsolutions/indicconformer-sherpa-onnx` (Apache-2.0). |
+| AI4Bharat IndicConformer (Hindi, Kannada and ten other Indian languages) | MIT (AI4Bharat IndicConformer weights) | ONNX/INT8 export packaging by `parismitaglobalsolutions/indicconformer-sherpa-onnx` (Apache-2.0). |
 | Sherpa-ONNX model conversions | Redistributed by k2-fsa (Apache-2.0 project) | Confirm the conversion/redistribution terms for each specific model artifact. |
 
 ## Speech models bundled by the Full Offline Installer (v0.2.0+)
