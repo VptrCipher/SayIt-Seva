@@ -13,12 +13,13 @@ import threading
 
 import numpy as np
 
-from sayit.core.asr.language_routing import (
-    DEFAULT_MODEL_BY_LANGUAGE,
-    resolve_model_for_language,
-)
+from sayit.core.asr.language_routing import resolve_model_for_language
 
 from .audio_quality import SAMPLE_RATE
+
+# The languages Seva itself uses. SayIt's dictation app offers many more, and
+# Seva must not ask for or download their models.
+SEVA_LANGUAGES = ("en", "hi", "kn")
 
 # A short word with no lead-in is often mis-decoded; pad with silence.
 _PAD = np.zeros(int(0.25 * SAMPLE_RATE), dtype=np.float32)
@@ -36,7 +37,7 @@ class SherpaAsr:
     def status(self) -> dict[str, bool]:
         return {
             lang: resolve_model_for_language(lang).installed
-            for lang in DEFAULT_MODEL_BY_LANGUAGE
+            for lang in SEVA_LANGUAGES
         }
 
     def _engine(self, lang: str):

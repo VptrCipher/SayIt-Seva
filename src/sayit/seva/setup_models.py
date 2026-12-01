@@ -5,13 +5,11 @@ The only part of Seva that uses the network, and it uploads nothing.
 
 from __future__ import annotations
 
-from sayit.core.asr.language_routing import (
-    DEFAULT_MODEL_BY_LANGUAGE,
-    resolve_model_for_language,
-)
+from sayit.core.asr.language_routing import resolve_model_for_language
 from sayit.core.asr.models.downloader import ModelDownloader
 from sayit.core.asr.models.registry import ModelFile, ModelInfo
 
+from .asr_adapter import SEVA_LANGUAGES
 from .tts_adapter import MODEL_FOLDER, models_root
 from .voices import TTS_BASE, TTS_SHA256
 
@@ -33,7 +31,7 @@ def progress():
 
 
 def fetch_recognisers() -> None:
-    for lang in DEFAULT_MODEL_BY_LANGUAGE:
+    for lang in SEVA_LANGUAGES:
         route = resolve_model_for_language(lang)
         if route.installed:
             continue
@@ -64,7 +62,7 @@ def fetch_voices() -> None:
 def checks() -> dict[str, bool]:
     out = {
         f"Speech recognition [{lang}]": resolve_model_for_language(lang).installed
-        for lang in DEFAULT_MODEL_BY_LANGUAGE
+        for lang in SEVA_LANGUAGES
     }
     for lang, folder in MODEL_FOLDER.items():
         out[f"Voice [{lang}]"] = voice_installed(folder)
