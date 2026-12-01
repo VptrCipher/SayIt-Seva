@@ -39,19 +39,38 @@ def models_root() -> Path:
     return Path(platformdirs.user_data_dir("SayIt", appauthor=False)) / "tts"
 
 
+# Part of every clip's hash: raise it when the way of speaking changes, so that
+# clips generated the old way are not played again.
+_SPEECH_VERSION = "2"
+# The voice swallows words when it is given only one or two of them.
+_MIN_WORDS = 3
+
+
 def text_hash(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(f"{_SPEECH_VERSION}:{text}".encode("utf-8")).hexdigest()[:16]
 
 
 def speakable(text: str, lang: str) -> list[str]:
-    """Sentences containing only what the voice can say (no digits or Latin)."""
+    """Sentences containing only what the voice can say (no digits or Latin).
+
+    Text is divided between sentences only, never at commas, and a very short
+    sentence is spoken together with its neighbour.
+    """
     text = text.replace("‌", "").replace("‍", "")
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
     text = re.sub(r"\d+", lambda m: f" {spoken.number_words(int(m[0]), lang)} ", text)
     if re.search(r"[A-Za-z]", text):
         text = re.sub(r"[A-Za-z]+", lambda m: to_native(m[0], lang), text)
-    parts = re.split(r"[.?!।:,;\-—]+", text)
-    return [" ".join(p.split()) for p in parts if p.strip()]
+    out: list[str] = []
+    for sentence in re.split(r"[.?!।]+", text):
+        words = re.sub(r"[:,;\-—]+", " ", sentence).split()
+        if not words:
+            continue
+        if out and (len(words) < _MIN_WORDS or len(out[-1].split()) < _MIN_WORDS):
+            out[-1] += " " + " ".join(words)
+        else:
+            out.append(" ".join(words))
+    return out
 
 
 class LocalTts:
